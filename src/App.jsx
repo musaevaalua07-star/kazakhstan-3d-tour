@@ -65,11 +65,11 @@ export default function App() {
     });
   }, []);
 
-  // Keyboard shortcuts: 1-5 to switch landmarks, M to mute, L to toggle Day/Sunset
+  // Keyboard shortcuts: 1-6 to switch landmarks, M to mute
   useEffect(() => {
     const onKeyDown = (e) => {
       if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
-      if (e.key >= '1' && e.key <= '5') {
+      if (e.key >= '1' && e.key <= '6') {
         const target = LANDMARKS[parseInt(e.key, 10) - 1];
         if (target) {
           soundEngine.unlock(target.id);

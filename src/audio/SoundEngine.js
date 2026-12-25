@@ -184,6 +184,9 @@ class SoundEngine {
       case 'bozzhyra':
         this._buildBozzhyraSoundscape(scene);
         break;
+      case 'kolsai':
+        this._buildKolsaiSoundscape(scene);
+        break;
       default:
         this._buildCharynSoundscape(scene);
         break;
@@ -593,6 +596,67 @@ class SoundEngine {
       () => sweepLfo.stop(),
       () => gritLfo.stop()
     );
+  }
+
+  // 6. Kolsai Lakes: Gentle mountain stream inflow, calm pier water lap, Tian Shan spruce breeze, alpine birdsong
+  _buildKolsaiSoundscape(scene) {
+    const ctx = this.ctx;
+
+    // Cascading distant alpine stream feeding Kolsai Lake
+    const streamSrc = this._createLoopSource('pink');
+    const streamFilter = ctx.createBiquadFilter();
+    streamFilter.type = 'bandpass';
+    streamFilter.frequency.value = 920;
+    streamFilter.Q.value = 1.2;
+    const streamGain = ctx.createGain();
+    streamGain.gain.value = 0.13;
+    const streamLfo = this._createLfo(0.32, 0.04, streamGain.gain);
+
+    streamSrc.connect(streamFilter);
+    streamFilter.connect(streamGain);
+    streamGain.connect(scene.bus);
+
+    // Soft emerald canyon breeze through Tian Shan spruces
+    const breezeSrc = this._createLoopSource('brown');
+    const breezeFilter = ctx.createBiquadFilter();
+    breezeFilter.type = 'lowpass';
+    breezeFilter.frequency.value = 390;
+    const breezeGain = ctx.createGain();
+    breezeGain.gain.value = 0.19;
+    const breezeLfo = this._createLfo(0.13, 0.06, breezeGain.gain);
+
+    breezeSrc.connect(breezeFilter);
+    breezeFilter.connect(breezeGain);
+    breezeGain.connect(scene.bus);
+
+    scene.cleanupFns.push(
+      () => streamSrc.stop(),
+      () => breezeSrc.stop(),
+      () => streamLfo.stop(),
+      () => breezeLfo.stop()
+    );
+
+    const scheduleLap = () => {
+      if (!scene.alive) return;
+      const timer = setTimeout(() => {
+        if (!scene.alive || !this.ctx) return;
+        this._triggerWaterLap(scene.bus, true);
+        scheduleLap();
+      }, 1700 + Math.random() * 2300);
+      scene.timers.push(timer);
+    };
+    scheduleLap();
+
+    const scheduleBird = () => {
+      if (!scene.alive) return;
+      const timer = setTimeout(() => {
+        if (!scene.alive || !this.ctx) return;
+        this._triggerBirdChirp(scene.bus, 'forest');
+        scheduleBird();
+      }, 2500 + Math.random() * 4600);
+      scene.timers.push(timer);
+    };
+    scheduleBird();
   }
 
   // Subtle footsteps sound synced with tourist stride (gravel | grass | rock)

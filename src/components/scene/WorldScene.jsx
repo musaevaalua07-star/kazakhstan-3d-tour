@@ -10,6 +10,7 @@ import KaindyLake from '../landmarks/KaindyLake';
 import BurabayZhumbaktas from '../landmarks/BurabayZhumbaktas';
 import BigAlmatyLake from '../landmarks/BigAlmatyLake';
 import BozzhyraCanyon from '../landmarks/BozzhyraCanyon';
+import KolsaiLakes from '../landmarks/KolsaiLakes';
 
 function ActiveLandmarkEnvironment({ landmarkId, lightingMode, preset }) {
   switch (landmarkId) {
@@ -23,6 +24,8 @@ function ActiveLandmarkEnvironment({ landmarkId, lightingMode, preset }) {
       return <BigAlmatyLake lightingMode={lightingMode} preset={preset} />;
     case 'bozzhyra':
       return <BozzhyraCanyon lightingMode={lightingMode} preset={preset} />;
+    case 'kolsai':
+      return <KolsaiLakes lightingMode={lightingMode} preset={preset} />;
     default:
       return <CharynCanyon lightingMode={lightingMode} preset={preset} />;
   }

@@ -5,6 +5,11 @@ export function getCharynRiverCenterX(z) {
   return Math.sin(z * 0.032) * 12 + Math.cos(z * 0.017) * 5;
 }
 
+// Shared elongated gorge centerline for Kolsai Lakes
+export function getKolsaiGorgeCenterX(z) {
+  return Math.sin(z * 0.024) * 9;
+}
+
 export const LANDMARKS = [
   {
     id: 'charyn',
@@ -347,6 +352,74 @@ export const LANDMARKS = [
       },
     },
   },
+  {
+    id: 'kolsai',
+    order: 6,
+    name: 'Көлсай көлдері',
+    shortName: 'Көлсай',
+    subtitle: 'Тянь-Шань маржаны • Күнгей Алатауы',
+    elevation: '1 818 м',
+    coordinates: '42.9903° N, 78.3239° E',
+    terrainType: 'grass',
+    terrainLabel: 'Қарағайлы тау соқпағы мен ағаш жағалау',
+    waterLevel: 0.0,
+    accent: '#0f8c79',
+    cardGradient: 'linear-gradient(135deg, #0d4a4f 0%, #118c7e 55%, #65d6b8 100%)',
+    spawn: { x: -2, z: 23.5, yaw: Math.PI },
+    walkBounds: { minX: -32, maxX: 32, minZ: 14, maxZ: 36 },
+    freeCamera: { pos: [20, 15, 32], target: [0, 4, -26] },
+    facts: [
+      'Көлсай көлдері — Күнгей Алатауында 1 818 м, 2 252 м және 2 850 м биіктікте сатылап орналасқан үш таулы көлден тұратын «Тянь-Шань маржаны».',
+      'Көл суы аса мөлдір әрі терең (80 метрге дейін), ал айналасындағы тік жартастар мен қалың Тянь-Шань шыршалары су бетінде айнадай шағылысады.',
+      'Көлсай аңғарында Қызыл кітапқа енген қар барысы, тянь-шань қоңыр аюы және сирек кездесетін альпілік гүлдер мекендейді.',
+    ],
+    autoWalkPath: [
+      [-19, 25],
+      [-8, 22],
+      [3, 21.5],
+      [14, 23],
+      [21, 26],
+      [12, 29.5],
+      [-2, 28.5],
+      [-14, 29],
+    ],
+    lighting: {
+      day: {
+        sunPos: [58, 66, 44],
+        sunColor: '#fffbf0',
+        sunIntensity: 2.25,
+        ambientColor: '#cdece3',
+        ambientIntensity: 0.64,
+        hemiSky: '#82c5ec',
+        hemiGround: '#244d3c',
+        hemiIntensity: 0.74,
+        fogColor: '#b9dfd9',
+        fogNear: 56,
+        fogFar: 235,
+        skyTop: '#1d66b0',
+        skyMid: '#64b2de',
+        skyHorizon: '#cce8e4',
+        sunGlow: '#fff5d8',
+      },
+      sunset: {
+        sunPos: [-76, 16, -54],
+        sunColor: '#ff9457',
+        sunIntensity: 2.4,
+        ambientColor: '#f2a57c',
+        ambientIntensity: 0.44,
+        hemiSky: '#c7726e',
+        hemiGround: '#1a2e28',
+        hemiIntensity: 0.56,
+        fogColor: '#b57b70',
+        fogNear: 46,
+        fogFar: 215,
+        skyTop: '#19244d',
+        skyMid: '#764d68',
+        skyHorizon: '#ed9869',
+        sunGlow: '#ffa666',
+      },
+    },
+  },
 ];
 
 export const LANDMARK_MAP = Object.fromEntries(LANDMARKS.map((l) => [l.id, l]));
@@ -483,6 +556,34 @@ export function getTerrainHeight(landmarkId, x, z) {
       const desertRipples = ridged2D(x * 0.04, z * 0.04, 3) * 1.2 * (1 - smoothRange(10, 26, z));
 
       return frontPlateau + mesaHeight + desertRipples + floorNoise - 0.6;
+    }
+
+    case 'kolsai': {
+      // Elongated fjord-like alpine gorge lake curving deep into Kungei Alatau
+      const cx = getKolsaiGorgeCenterX(z);
+      const dx = Math.abs(x - cx);
+      const zLakeMask = smoothRange(-98, -76, z) * (1 - smoothRange(10, 19, z));
+      const gorgeWidth = 22 + Math.sin(z * 0.04) * 3.5;
+
+      // Deep glacial lake trough
+      const lakeDepth = -11.0 * (1 - smoothRange(gorgeWidth * 0.48, gorgeWidth * 1.06, dx)) * zLakeMask;
+
+      // Steep emerald-forested mountain canyon walls rising on both flanks
+      const sideWall = smoothRange(gorgeWidth * 0.92, gorgeWidth + 52, dx);
+      const backWall = smoothRange(-78, -118, z);
+      const wallFactor = Math.max(sideWall, backWall);
+
+      const ridge =
+        Math.pow(wallFactor, 1.38) * 52 +
+        ridged2D(x * 0.02 + 19, z * 0.02 - 8, 4) * 22 * wallFactor;
+
+      // Gentle scenic southern shore & boat-pier promenade (z = 16..34)
+      const southShelf = smoothRange(14, 34, z) * (1 - smoothRange(24, 50, Math.abs(x)));
+      const adjustedRidge = ridge * (1 - southShelf * 0.72);
+      const trailLift = southShelf * 1.7;
+
+      const micro = fbm2D(x * 0.055, z * 0.055, 3) * (0.45 + wallFactor * 1.3);
+      return lakeDepth + adjustedRidge + trailLift + micro + 0.25;
     }
 
     default:

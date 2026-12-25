@@ -94,6 +94,16 @@ const PRESETS = {
     bounds: [105, 18, 105],
     center: [0, 6.5, -10],
   },
+  kolsai: {
+    count: 155,
+    colorDay: '#e8faf6',
+    colorSunset: '#ffd8be',
+    opacity: 0.27,
+    sizeRange: [8.5, 20.0],
+    velocity: [0.5, 0.05, -0.25],
+    bounds: [74, 8, 92],
+    center: [0, 2.6, -24],
+  },
 };
 
 export default function AtmosphereParticles({ landmarkId, lightingMode }) {
