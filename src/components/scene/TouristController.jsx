@@ -27,6 +27,7 @@ const _curveNext = new THREE.Vector3();
 export default function TouristController({
   landmarkId,
   cameraMode,
+  joystickRef,
   onFirstInteraction,
 }) {
   const { camera, gl } = useThree();
@@ -205,15 +206,19 @@ export default function TouristController({
     const dt = Math.min(rawDelta, 0.05);
     const s = stateRef.current;
     const keys = keysRef.current;
+    const joy = joystickRef?.current || { x: 0, y: 0, up: 0, down: 0 };
 
-    const moveF = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
-    const moveR = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
+    const keyF = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
+    const keyR = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
+    const moveF = THREE.MathUtils.clamp(keyF + (Math.abs(joy.y) > 0.08 ? joy.y : 0), -1, 1);
+    const moveR = THREE.MathUtils.clamp(keyR + (Math.abs(joy.x) > 0.08 ? joy.x : 0), -1, 1);
+    const moveMag = Math.min(1, Math.hypot(moveF, moveR));
     const sprint = keys.ShiftLeft || keys.ShiftRight ? 1.55 : 1.0;
 
     let currentSpeed = 0;
 
     if (cameraMode === 'tourist') {
-      if (moveF !== 0 || moveR !== 0) {
+      if (moveMag > 0.08) {
         // Camera-relative horizontal forward/right
         _forward.set(Math.sin(s.orbitYaw), 0, Math.cos(s.orbitYaw)).normalize();
         _right.set(-_forward.z, 0, _forward.x).normalize();
@@ -224,7 +229,7 @@ export default function TouristController({
           .addScaledVector(_right, moveR)
           .normalize();
 
-        const walkSpeed = 4.2 * sprint;
+        const walkSpeed = 4.2 * moveMag * sprint;
         const nextX = s.x + _move.x * walkSpeed * dt;
         const nextZ = s.z + _move.z * walkSpeed * dt;
         const clamped = clampTouristPosition(landmarkId, nextX, nextZ, s.x, s.z);
@@ -314,7 +319,9 @@ export default function TouristController({
     } else if (cameraMode === 'free') {
       // First-person / Free-explore fly camera
       const flySpeed = 14.5 * sprint;
-      const elev = (keys.KeyE || keys.Space ? 1 : 0) - (keys.KeyQ || keys.KeyC ? 1 : 0);
+      const elev =
+        (keys.KeyE || keys.Space || joy.up ? 1 : 0) -
+        (keys.KeyQ || keys.KeyC || joy.down ? 1 : 0);
 
       _forward.set(
         -Math.sin(s.freeYaw) * Math.cos(s.freePitch),
@@ -323,7 +330,7 @@ export default function TouristController({
       ).normalize();
       _right.set(Math.cos(s.freeYaw), 0, -Math.sin(s.freeYaw)).normalize();
 
-      if (moveF !== 0 || moveR !== 0 || elev !== 0) {
+      if (moveMag > 0.08 || elev !== 0) {
         s.freePos.addScaledVector(_forward, moveF * flySpeed * dt);
         s.freePos.addScaledVector(_right, moveR * flySpeed * dt);
         s.freePos.y += elev * flySpeed * 0.75 * dt;

@@ -35,6 +35,7 @@ export default function WorldScene({
   landmarkId,
   cameraMode,
   lightingMode,
+  joystickRef,
   onFirstInteraction,
 }) {
   const landmark = LANDMARK_MAP[landmarkId];
@@ -67,6 +68,7 @@ export default function WorldScene({
           <TouristController
             landmarkId={landmarkId}
             cameraMode={cameraMode}
+            joystickRef={joystickRef}
             onFirstInteraction={onFirstInteraction}
           />
         </Suspense>

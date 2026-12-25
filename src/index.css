@@ -623,3 +623,102 @@ body,
     font-size: 12px;
   }
 }
+
+/* On-Screen 360° Analog Virtual Joystick */
+.joystick-cluster {
+  position: fixed;
+  right: 20px;
+  bottom: calc(108px + env(safe-area-inset-bottom, 0px));
+  z-index: 36;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.joystick-elev-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.elev-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+  transition: background var(--transition-fast), transform var(--transition-fast);
+}
+
+.elev-btn:active {
+  background: rgba(255, 255, 255, 0.28);
+  transform: scale(0.94);
+}
+
+.joystick-base {
+  position: relative;
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+  cursor: grab;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.joystick-base.active {
+  cursor: grabbing;
+  border-color: rgba(255, 255, 255, 0.42);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 0 18px rgba(44, 197, 201, 0.22);
+}
+
+.joy-arrow {
+  position: absolute;
+  font-size: 9px;
+  color: rgba(235, 242, 248, 0.42);
+  pointer-events: none;
+  line-height: 1;
+}
+
+.joy-n { top: 8px; left: 50%; transform: translateX(-50%); }
+.joy-s { bottom: 8px; left: 50%; transform: translateX(-50%); }
+.joy-w { left: 9px; top: 50%; transform: translateY(-50%); }
+.joy-e { right: 9px; top: 50%; transform: translateY(-50%); }
+
+.joystick-knob {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.96), rgba(215, 232, 240, 0.78));
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.36);
+  pointer-events: none;
+  will-change: transform;
+}
+
+@media (max-width: 960px) {
+  .joystick-cluster {
+    right: 12px;
+    bottom: calc(90px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .joystick-base {
+    width: 96px;
+    height: 96px;
+  }
+
+  .joystick-knob {
+    width: 38px;
+    height: 38px;
+  }
+}

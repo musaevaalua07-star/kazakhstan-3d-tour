@@ -45,12 +45,13 @@
   .audio-cta:hover{background:rgba(36,49,62,.92)}
   .audio-cta.hidden{display:none}
   .hud-bottom{position:fixed;left:10px;right:10px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:35;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
-  .bottom-aux{width:100%;display:flex;align-items:flex-end;justify-content:center;position:relative;pointer-events:none}
   .hint-pill{pointer-events:auto;padding:6px 14px;border-radius:999px;font-size:11.5px;color:rgba(236,243,249,.85);background:rgba(14,21,28,.58);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.13);text-align:center}
-  .dpad{position:absolute;right:4px;bottom:0;pointer-events:auto;display:grid;grid-template-columns:repeat(3,36px);grid-template-rows:repeat(2,36px);gap:4px}
-  .dpad-btn{border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(14,21,28,.65);backdrop-filter:blur(10px);color:#fff;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;touch-action:manipulation}
-  .dpad-btn:active{background:rgba(255,255,255,.28)}
-  .dpad-up{grid-column:2;grid-row:1}.dpad-left{grid-column:1;grid-row:2}.dpad-down{grid-column:2;grid-row:2}.dpad-right{grid-column:3;grid-row:2}
+  .joy-cluster{position:fixed;right:18px;bottom:calc(104px + env(safe-area-inset-bottom,0px));z-index:36;display:flex;align-items:center;gap:8px;pointer-events:none}
+  .joy-base{position:relative;width:102px;height:102px;border-radius:50%;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab}
+  .joy-base.active{cursor:grabbing;border-color:rgba(255,255,255,.42);box-shadow:0 10px 28px rgba(0,0,0,.35),inset 0 0 18px rgba(44,197,201,.24)}
+  .joy-a{position:absolute;font-size:9px;color:rgba(235,242,248,.42);pointer-events:none;line-height:1}
+  .joy-n{top:8px;left:50%;transform:translateX(-50%)}.joy-s{bottom:8px;left:50%;transform:translateX(-50%)}.joy-w{left:9px;top:50%;transform:translateY(-50%)}.joy-e{right:9px;top:50%;transform:translateY(-50%)}
+  .joy-knob{width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.96),rgba(215,232,240,.78));border:1px solid rgba(255,255,255,.7);box-shadow:0 6px 16px rgba(0,0,0,.36);pointer-events:none}
   .dock{pointer-events:auto;display:flex;align-items:stretch;gap:7px;padding:7px;border-radius:20px;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x;scrollbar-width:none}
   .dock::-webkit-scrollbar{display:none}
   .loc-card{flex-shrink:0;display:flex;align-items:center;gap:9px;min-width:154px;padding:7px 11px 7px 8px;border-radius:14px;border:1px solid transparent;background:rgba(255,255,255,.08);color:#fff;text-align:left;cursor:pointer;touch-action:manipulation;transition:all .16s ease}
@@ -70,7 +71,9 @@
     .controls-col{align-items:flex-start;gap:6px}.controls-row{justify-content:flex-start;gap:6px}
     .seg-btn{padding:5px 9px;font-size:11.5px}.hint-pill{display:none}
     .hud-bottom{left:8px;right:8px;bottom:calc(12px + env(safe-area-inset-bottom,0px))}
-    .dpad{position:static;margin-left:auto}.dock{padding:6px;gap:6px;border-radius:16px}
+    .joy-cluster{right:12px;bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+    .joy-base{width:94px;height:94px}.joy-knob{width:36px;height:36px}
+    .dock{padding:6px;gap:6px;border-radius:16px}
     .loc-card{min-width:136px;padding:6px 9px 6px 7px}.swatch{width:28px;height:28px;font-size:12px}.loc-name{font-size:12px}
   }
 </style>
@@ -120,17 +123,15 @@
         </div>
       </div>
     </header>
-    <footer class="hud-bottom">
-      <div class="bottom-aux">
-        <div class="hint-pill" id="ui-hint">WASD / Бағыт пернелері — жүру • Тінтуірмен сүйреу — бұру • 1–5 — орын ауыстыру</div>
-        <div class="dpad" aria-label="Қозғалыс түймелері">
-          <button type="button" class="dpad-btn dpad-up" data-key="KeyW">▲</button>
-          <button type="button" class="dpad-btn dpad-left" data-key="KeyA">◀</button>
-          <button type="button" class="dpad-btn dpad-down" data-key="KeyS">▼</button>
-          <button type="button" class="dpad-btn dpad-right" data-key="KeyD">▶</button>
-        </div>
+    <div class="joy-cluster">
+      <div class="glass joy-base" id="joy-base" aria-label="Қозғалыс джойстигі">
+        <span class="joy-a joy-n">▲</span><span class="joy-a joy-s">▼</span><span class="joy-a joy-w">◀</span><span class="joy-a joy-e">▶</span>
+        <div class="joy-knob" id="joy-knob"></div>
       </div>
-      <nav class="glass dock" id="ui-dock" aria-label="Қазақстанның 5 табиғи кереметі"></nav>
+    </div>
+    <footer class="hud-bottom">
+      <div class="hint-pill" id="ui-hint">WASD / Джойстик — жүру • Тінтуірмен сүйреу — бұру • 1–6 — орын ауыстыру</div>
+      <nav class="glass dock" id="ui-dock" aria-label="Қазақстанның 6 табиғи кереметі"></nav>
     </footer>
   </div>
   <div id="curtain">
@@ -448,7 +449,13 @@
   function updateHUD(){const lm=LANDMARK_BY_ID[state.landmarkId];uiTitle.textContent=lm.name;uiSub.textContent=lm.subtitle;uiElev.textContent="⛰ Биіктігі: "+lm.elevation;uiCoords.textContent="🧭 "+lm.coords;uiFacts.innerHTML=lm.facts.map(f=>`<li>${f}</li>`).join("");uiTerrain.textContent="👣 Жер бедері: "+lm.terrainLabel;document.querySelectorAll(".loc-card").forEach(c=>c.classList.toggle("active",c.dataset.loc===lm.id));uiHint.textContent=state.camMode==="tourist"?"WASD / Бағыт пернелері — жүру • Shift — жылдам • Тінтуірмен сүйреу — бұру • 1–6 — орын ауыстыру":state.camMode==="free"?"WASD / Бағыт пернелері — еркін ұшу • Q / E — биіктік • Тінтуірмен сүйреу — айналаны шолу":"Авто-серуен қосулы — турист көркем маршрутпен жүріп келеді • Тінтуірмен жан-жаққа қарауға болады"}
   window.addEventListener("keydown",e=>{if(e.target&&e.target.tagName==="INPUT")return;state.keys[e.code]=true;unlockAudio();if(e.key>="1"&&e.key<="6")selectLandmark(LANDMARKS[parseInt(e.key,10)-1].id)});
   window.addEventListener("keyup",e=>{state.keys[e.code]=false});
-  document.querySelectorAll(".dpad-btn").forEach(btn=>{const c=btn.dataset.key,dn=e=>{e.preventDefault();unlockAudio();state.keys[c]=true},up=()=>{state.keys[c]=false};btn.addEventListener("pointerdown",dn);btn.addEventListener("pointerup",up);btn.addEventListener("pointerleave",up);btn.addEventListener("pointercancel",up)});
+  const joy={x:0,y:0,pid:null};
+  const joyBase=$("joy-base"),joyKnob=$("joy-knob"),MAX_R=32;
+  const updJoy=(cx,cy)=>{const r=joyBase.getBoundingClientRect();let dx=cx-(r.left+r.width*.5),dy=cy-(r.top+r.height*.5),d=Math.hypot(dx,dy);if(d>MAX_R){dx=dx/d*MAX_R;dy=dy/d*MAX_R}joyKnob.style.transform=`translate3d(${dx}px,${dy}px,0)`;joy.x=dx/MAX_R;joy.y=-dy/MAX_R};
+  joyBase.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();unlockAudio();if(state.camMode==="autowalk"){state.camMode="tourist";document.querySelectorAll("[data-cam]").forEach(x=>x.classList.toggle("active",x.dataset.cam==="tourist"));updateHUD()}joy.pid=e.pointerId;try{joyBase.setPointerCapture(e.pointerId)}catch{}joyBase.classList.add("active");updJoy(e.clientX,e.clientY)});
+  joyBase.addEventListener("pointermove",e=>{if(joy.pid!==e.pointerId)return;e.preventDefault();e.stopPropagation();updJoy(e.clientX,e.clientY)});
+  const endJoy=e=>{if(joy.pid!==e.pointerId)return;joy.pid=null;joy.x=0;joy.y=0;joyBase.classList.remove("active");joyKnob.style.transform="translate3d(0,0,0)"};
+  joyBase.addEventListener("pointerup",endJoy);joyBase.addEventListener("pointercancel",endJoy);
   canvas.addEventListener("pointerdown",e=>{unlockAudio();state.drag.on=true;state.drag.x=e.clientX;state.drag.y=e.clientY});
   window.addEventListener("pointermove",e=>{if(!state.drag.on)return;const dx=e.clientX-state.drag.x,dy=e.clientY-state.drag.y;state.drag.x=e.clientX;state.drag.y=e.clientY;if(state.camMode==="free"){state.freeYaw-=dx*.0045;state.freePitch=clamp(state.freePitch-dy*.004,-1.1,1)}else{state.orbitYaw-=dx*.0052;state.orbitPitch=clamp(state.orbitPitch+dy*.0042,-.04,.9)}});
   window.addEventListener("pointerup",()=>{state.drag.on=false});
@@ -462,10 +469,11 @@
     const dpr=Math.min(window.devicePixelRatio||1,2),w=Math.floor(canvas.clientWidth*dpr),h=Math.floor(canvas.clientHeight*dpr);
     if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;if(gl)gl.viewport(0,0,w,h)}
     const lm=LANDMARK_BY_ID[state.landmarkId],preset=lm.light[state.lightMode],k=state.keys;
-    const moveF=(k.KeyW||k.ArrowUp?1:0)-(k.KeyS||k.ArrowDown?1:0),moveR=(k.KeyD||k.ArrowRight?1:0)-(k.KeyA||k.ArrowLeft?1:0),sprint=k.ShiftLeft||k.ShiftRight?1.55:1;
+    const keyF=(k.KeyW||k.ArrowUp?1:0)-(k.KeyS||k.ArrowDown?1:0),keyR=(k.KeyD||k.ArrowRight?1:0)-(k.KeyA||k.ArrowLeft?1:0);
+    const moveF=clamp(keyF+(Math.abs(joy.y)>.08?joy.y:0),-1,1),moveR=clamp(keyR+(Math.abs(joy.x)>.08?joy.x:0),-1,1),moveMag=Math.min(1,Math.hypot(moveF,moveR)),sprint=k.ShiftLeft||k.ShiftRight?1.55:1;
     let speed=0,lookTarget=[state.x,state.y+1.5,state.z];
     if(state.camMode==="tourist"){
-      if(moveF||moveR){const fx=Math.sin(state.orbitYaw),fz=Math.cos(state.orbitYaw),rx=-fz,rz=fx;let mx=fx*moveF+rx*moveR,mz=fz*moveF+rz*moveR,ml=Math.hypot(mx,mz)||1;mx/=ml;mz/=ml;const cl=clampTourist(state.landmarkId,state.x+mx*4.2*sprint*dt,state.z+mz*4.2*sprint*dt,state.x,state.z);speed=Math.hypot(cl.x-state.x,cl.z-state.z)/Math.max(dt,.001);state.x=cl.x;state.z=cl.z;let df=Math.atan2(mx,mz)-state.yaw;while(df>Math.PI)df-=Math.PI*2;while(df<-Math.PI)df+=Math.PI*2;state.yaw+=df*Math.min(1,dt*10)}
+      if(moveMag>.08){const fx=Math.sin(state.orbitYaw),fz=Math.cos(state.orbitYaw),rx=-fz,rz=fx;let mx=fx*moveF+rx*moveR,mz=fz*moveF+rz*moveR,ml=Math.hypot(mx,mz)||1;mx/=ml;mz/=ml;const cl=clampTourist(state.landmarkId,state.x+mx*4.2*moveMag*sprint*dt,state.z+mz*4.2*moveMag*sprint*dt,state.x,state.z);speed=Math.hypot(cl.x-state.x,cl.z-state.z)/Math.max(dt,.001);state.x=cl.x;state.z=cl.z;let df=Math.atan2(mx,mz)-state.yaw;while(df>Math.PI)df-=Math.PI*2;while(df<-Math.PI)df+=Math.PI*2;state.yaw+=df*Math.min(1,dt*10)}
       state.y=getTerrainHeight(state.landmarkId,state.x,state.z);
       const gx=state.x-Math.sin(state.orbitYaw)*Math.cos(state.orbitPitch)*state.orbitDist,gz=state.z-Math.cos(state.orbitYaw)*Math.cos(state.orbitPitch)*state.orbitDist,minY=Math.max(getTerrainHeight(state.landmarkId,gx,gz)+1.15,lm.waterLevel!==null?lm.waterLevel+1.1:-99),gy=Math.max(state.y+1.65+Math.sin(state.orbitPitch)*state.orbitDist,minY),lr=Math.min(1,dt*8.5);
       state.camPos=[lerp(state.camPos[0],gx,lr),lerp(state.camPos[1],gy,lr),lerp(state.camPos[2],gz,lr)]; lookTarget=[state.x,state.y+1.52,state.z];

@@ -14,6 +14,7 @@ export default function App() {
   const [transitionTarget, setTransitionTarget] = useState(null);
 
   const transitionTimersRef = useRef([]);
+  const joystickRef = useRef({ x: 0, y: 0, up: 0, down: 0 });
 
   const unlockAudio = useCallback(() => {
     soundEngine.unlock(landmarkId);
@@ -97,6 +98,7 @@ export default function App() {
         landmarkId={landmarkId}
         cameraMode={cameraMode}
         lightingMode={lightingMode}
+        joystickRef={joystickRef}
         onFirstInteraction={unlockAudio}
       />
 
@@ -114,6 +116,7 @@ export default function App() {
         audioUnlocked={audioUnlocked}
         onUnlockAudio={unlockAudio}
         transitionTarget={transitionTarget}
+        joystickRef={joystickRef}
       />
     </main>
   );

@@ -16,6 +16,7 @@ import {
   VolumeX,
 } from 'lucide-react';
 import { LANDMARKS, LANDMARK_MAP } from '../../data/landmarks';
+import VirtualJoystick from './VirtualJoystick';
 
 const CAMERA_MODES = [
   { id: 'tourist', label: 'Турист', icon: User },
@@ -37,6 +38,7 @@ export default function TourHUD({
   audioUnlocked,
   onUnlockAudio,
   transitionTarget,
+  joystickRef,
 }) {
   const [infoExpanded, setInfoExpanded] = useState(
     () => typeof window === 'undefined' || window.innerWidth >= 900
@@ -221,7 +223,15 @@ export default function TourHUD({
           </div>
         </header>
 
-        {/* BOTTOM DOCK: Controls Guide & 5 Landmark Switcher Cards */}
+        {/* ON-SCREEN 360-DEGREE VIRTUAL JOYSTICK */}
+        <VirtualJoystick
+          joystickRef={joystickRef}
+          cameraMode={cameraMode}
+          onManualTakeover={() => onChangeCameraMode('tourist')}
+          onFirstInteraction={onUnlockAudio}
+        />
+
+        {/* BOTTOM DOCK: Controls Guide & 6 Landmark Switcher Cards */}
         <footer className="hud-bottom">
           <div className="controls-hint" id="controls-hint">
             <span>{controlsHintText}</span>
@@ -229,7 +239,7 @@ export default function TourHUD({
 
           <nav
             className="glass-panel landmark-dock"
-            aria-label="Қазақстанның 5 табиғи кереметі"
+            aria-label="Қазақстанның 6 табиғи кереметі"
             id="landmark-dock"
           >
             {LANDMARKS.map((item) => {
